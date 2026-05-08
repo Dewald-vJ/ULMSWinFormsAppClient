@@ -18,26 +18,34 @@ namespace ULMSWinFormsApp.Forms
 
         private void btnCalculateResults_Click(object sender, EventArgs e)
         {
-            // Intentional weak validation and faulty average logic for testing purposes
-            MarkRecord record = new MarkRecord();
+            // FIXED: Validate inputs before parsing
+            if (!double.TryParse(txtSubject1.Text, out double s1) ||
+                !double.TryParse(txtSubject2.Text, out double s2) ||
+                !double.TryParse(txtSubject3.Text, out double s3))
+            {
+                MessageBox.Show("Please enter valid numeric values for all subjects.",
+                                "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
+            // FIXED: Range validation
+            if (s1 < 0 || s1 > 100 || s2 < 0 || s2 > 100 || s3 < 0 || s3 > 100)
+            {
+                MessageBox.Show("Marks must be between 0 and 100.",
+                                "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            MarkRecord record = new MarkRecord();
             record.StudentId = txtMarkStudentId.Text;
             record.StudentName = txtMarkStudentName.Text;
-            record.Subject1 = Convert.ToDouble(txtSubject1.Text);
-            record.Subject2 = Convert.ToDouble(txtSubject2.Text);
-            record.Subject3 = Convert.ToDouble(txtSubject3.Text);
+            record.Subject1 = s1;
+            record.Subject2 = s2;
+            record.Subject3 = s3;
 
-            // Intentional faulty calculation
-            record.Average = record.Subject1 + record.Subject2 + record.Subject3 / 3;
-
-            if (record.Average >= 50)
-            {
-                record.ResultStatus = "PASS";
-            }
-            else
-            {
-                record.ResultStatus = "FAIL";
-            }
+            // FIXED: Correct average with parentheses
+            record.Average = (record.Subject1 + record.Subject2 + record.Subject3) / 3;
+            record.ResultStatus = record.Average >= 50 ? "PASS" : "FAIL";
 
             txtMarksOutput.Text =
                 "Marks processed successfully!" + Environment.NewLine +
@@ -46,7 +54,7 @@ namespace ULMSWinFormsApp.Forms
                 "Subject 1: " + record.Subject1 + Environment.NewLine +
                 "Subject 2: " + record.Subject2 + Environment.NewLine +
                 "Subject 3: " + record.Subject3 + Environment.NewLine +
-                "Average: " + record.Average + Environment.NewLine +
+                "Average: " + record.Average.ToString("F2") + Environment.NewLine +
                 "Final Result: " + record.ResultStatus;
         }
 

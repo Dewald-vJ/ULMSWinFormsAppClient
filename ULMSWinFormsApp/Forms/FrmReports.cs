@@ -17,15 +17,19 @@ namespace ULMSWinFormsApp.Forms
 
         private void btnGenerateReport_Click(object sender, EventArgs e)
         {
-            // Intentional weak validation and slow processing for testing purposes
             string reportType = cmbReportType.Text;
             string studentId = txtReportStudentId.Text;
 
-            // Intentional poor performance simulation
-            Thread.Sleep(4000);
+            // FIXED: Removed Thread.Sleep(4000)
+
+            if (string.IsNullOrWhiteSpace(reportType))
+            {
+                MessageBox.Show("Please select a report type.",
+                                "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             StringBuilder report = new StringBuilder();
-
             report.AppendLine("===== ULMS REPORT =====");
             report.AppendLine("Report Type: " + reportType);
             report.AppendLine("Student ID Filter: " + studentId);
@@ -43,7 +47,8 @@ namespace ULMSWinFormsApp.Forms
                 report.AppendLine("Subject 1: 78");
                 report.AppendLine("Subject 2: 65");
                 report.AppendLine("Subject 3: 80");
-                report.AppendLine("Average: 169");
+                // FIXED: Correct average (78+65+80)/3 = 74.33
+                report.AppendLine("Average: 74.33");
             }
             else if (reportType == "Enrollment Report")
             {

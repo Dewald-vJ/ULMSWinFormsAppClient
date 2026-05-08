@@ -11,21 +11,29 @@ namespace ULMSWinFormsApp
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
-            string username = txtUsername.Text;
-            string password = txtPassword.Text;
+            string username = txtUsername.Text.Trim();
+            string password = txtPassword.Text.Trim();
 
-            // Intentional faulty validation logic (for testing scenario)
-            if (username == "admin" || password == "1234")
+            // Added: empty field check
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+            {
+                MessageBox.Show("Please enter both username and password.",
+                                "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // FIXED: Changed || to && so BOTH must be correct
+            if (username == "admin" && password == "1234")
             {
                 MessageBox.Show("Login Successful!");
-
                 FrmDashboard dashboard = new FrmDashboard();
                 dashboard.Show();
                 this.Hide();
             }
             else
             {
-                MessageBox.Show("Invalid login credentials.");
+                MessageBox.Show("Invalid login credentials. Please try again.",
+                                "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
